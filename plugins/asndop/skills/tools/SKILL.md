@@ -33,6 +33,20 @@ Pair it with:
 
 Importing, curating, and publishing are writes in the `outils` domain (publishing the assistant version is in `assistant`). Propose each one, wait for a yes, and call a tool only if `whoami.writeDomains` grants it. Otherwise give the console steps.
 
+### MCP write tools by domain
+
+Listed by the server only when the domain is granted to the connection (`whoami.writeDomains`); they keep `readOnlyHint: false`, so Claude Code asks before each call.
+
+| Domain | Tools |
+|---|---|
+| `widget` | `create_widget_key`, `replace_origins` (full list), `update_widget_theme` |
+| `identite` | `update_identity_proof` (on-premises only; in Cloud the proof mode is set in the console) |
+| `outils` | `create_openapi_source` (`name`, `pathPrefix`, `publishAs` `HTTP` or `HOST`, `documentUrl`), `run_openapi_import`, `list_openapi_candidates` / `get_openapi_candidate` (read), `replace_openapi_curation`, `update_openapi_selection` (`select`, `deselect`), `publish_openapi_selection` (`candidateIds`, `enableNew`, `dryRun` first) |
+| `contexte` | `set_context_variables` (replaces the draft's context variables only) |
+| `assistant` | `update_assistant_draft` (full replacement: send back every field read by `get_assistant`), `publish_assistant_version`, `activate_assistant_version` |
+
+A write called without its domain answers `integration.write_not_granted` with `connectorsUrl`: then give the console steps instead.
+
 ## Step 1: Select the operations
 
 Read the contract and propose a short list, grouped by tag. A good first catalogue has 5 to 15 operations that answer the users' real questions.
