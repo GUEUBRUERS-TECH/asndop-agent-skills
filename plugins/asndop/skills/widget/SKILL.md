@@ -46,6 +46,7 @@ The widget is a web component. Every integration does the same five things:
 
 1. Load the ES module script `<api_base>/widget/v1/asndop.js` once.
 2. Place one `<asndop-chat>` in the signed-in layout, with `widget-key` and `api-base`, plus the identity attribute or call that `identity` sets (`userinfo-path` here).
+   With `userinfo-path` (`DECLARED_BY_HOST_PAGE`), the route is called on the app's own origin with the user's cookies and must answer `200` with JSON carrying the stable user id in **`sub`** (the claim name set in the identity proof, `sub` by default — check `get_identity_proof`), plus optional `name` or `preferred_username` and `locale`; `401` when signed out. A route that answers `{ "id": … }` without `sub` leaves the widget on « The application could not be reached » and no session opens.
 3. Call `setLocale(locale)` when the app's language changes (`fr`, `en`, `de`; without it, the widget follows `<html lang>`).
 4. Call `setContext(object)` on navigation — see `context` for the variables.
 5. Listen for `asndop:session-required` (`event.detail`: `{ reason, status }`, `reason` is `host_unauthenticated`, `host_redirect`, or `gbot_session_expired`) to start the app's own sign-in flow, without looping, and call `clearSession()` on sign-out.
