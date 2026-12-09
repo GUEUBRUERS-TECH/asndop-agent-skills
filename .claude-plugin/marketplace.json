@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "asndop-agent-skills",
+  "description": "Asndop's marketplace of Claude Code plugins.",
+  "owner": {
+    "name": "GUEUBRUERS",
+    "url": "https://asndop.com"
+  },
+  "plugins": [
+    {
+      "name": "asndop",
+      "source": "./plugins/asndop",
+      "description": "Integrate the Asndop assistant into your application: audit, widget, identity, tools, context, testing, on-premises and go-live skills, with your company's Asndop MCP server."
+    }
+  ]
+}

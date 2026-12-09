@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "asndop",
+  "displayName": "Asndop",
+  "version": "0.1.0",
+  "description": "Integrate the Asndop assistant into your application: audit, widget, identity, tools, context, testing, on-premises and go-live skills, with your company's Asndop MCP server.",
+  "author": {
+    "name": "GUEUBRUERS",
+    "url": "https://asndop.com"
+  },
+  "homepage": "https://asndop.com/en/docs/integrate-with-claude-code",
+  "repository": "https://github.com/GUEUBRUERS-TECH/asndop-agent-skills",
+  "keywords": ["asndop", "assistant", "chatbot", "widget", "integration", "mcp", "openapi", "on-premises"],
+  "userConfig": {
+    "api_base": {
+      "type": "string",
+      "title": "Asndop API base URL",
+      "description": "Root URL of the Asndop API, without a trailing slash. Cloud: https://api.asndop.com. On-premises: the public URL of your installation (ASNDOP_PUBLIC_URL), for example https://assistant.example.com. The MCP servers connect to <api_base>/mcp/v1.",
+      "default": "https://api.asndop.com",
+      "required": true
+    },
+    "company": {
+      "type": "string",
+      "title": "Asndop company ID (optional)",
+      "description": "Only if your account is a member of several Asndop companies: the ID of the company to act on, sent as X-Asndop-Company by the asndop (OAuth) server. Leave empty otherwise.",
+      "default": ""
+    },
+    "integration_key": {
+      "type": "string",
+      "title": "Asndop integration key (optional)",
+      "description": "Integration key (starts with asi_) created by an ADMIN in the console, Connectors screen, and shown only once. Authenticates the asndop-key MCP server for CI and agents without a browser. Leave empty to sign in with OAuth through the asndop server.",
+      "sensitive": true
+    }
+  }
+}
