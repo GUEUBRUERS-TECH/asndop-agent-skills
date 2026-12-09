@@ -19,7 +19,7 @@ Pair it with:
 
 ## Before you start
 
-- **Connect to the Asndop MCP server** (`asndop` or `asndop-key`, see `onboarding`). Call `whoami` and `integration_status` for the `offer`.
+- **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status` for the `offer`.
 - **Read what exists**: `list_tool_bindings` (active tools, mode, effect), `get_tool_binding` for one tool, `get_assistant` and `list_assistant_versions` (draft and published versions: tools are part of the published version).
 - **Find the host's OpenAPI contract** — OpenAPI 3.0 or 3.1, JSON or YAML: a file in the repo (`openapi.yaml`, `openapi/*.yaml`, `src/main/resources/**/openapi*`), or a generated endpoint (`/v3/api-docs` for springdoc, `/swagger.json`, `/openapi.json` for FastAPI, `/api-json` for NestJS). If there's none, offer to generate it from the code, or to declare a few tools by hand in the console.
 - **Know where the API is reachable from.**

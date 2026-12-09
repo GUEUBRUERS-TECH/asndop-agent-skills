@@ -15,7 +15,7 @@ Run `onboarding` first: every earlier step should be done. This skill doesn't re
 
 ## Before you start
 
-- **Connect to the Asndop MCP server** (`asndop` or `asndop-key`, see `onboarding`). Call `whoami` and `integration_status` for the `offer`. On-premises, the installation and the Cloud company account each see part of the picture (see `on-premise`).
+- **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status` for the `offer`. On-premises, the installation and the Cloud company account each see part of the picture (see `on-premise`).
 - **Know what's never writable here.** Plans, quotes, payments, licences, members, AI keys, conversation retention, and end-user erasure are never changed through the MCP server. You read them and guide the user in the console.
 
 ## Choose your method

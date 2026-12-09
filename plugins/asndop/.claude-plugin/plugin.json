@@ -10,7 +10,16 @@
   },
   "homepage": "https://asndop.com/en/docs/integrate-with-claude-code",
   "repository": "https://github.com/GUEUBRUERS-TECH/asndop-agent-skills",
-  "keywords": ["asndop", "assistant", "chatbot", "widget", "integration", "mcp", "openapi", "on-premises"],
+  "keywords": [
+    "asndop",
+    "assistant",
+    "chatbot",
+    "widget",
+    "integration",
+    "mcp",
+    "openapi",
+    "on-premises"
+  ],
   "userConfig": {
     "api_base": {
       "type": "string",
@@ -19,17 +28,12 @@
       "default": "https://api.asndop.com",
       "required": true
     },
-    "company": {
-      "type": "string",
-      "title": "Asndop company ID (optional)",
-      "description": "Only if your account is a member of several Asndop companies: the ID of the company to act on, sent as X-Asndop-Company by the asndop (OAuth) server. Leave empty otherwise.",
-      "default": ""
-    },
     "integration_key": {
       "type": "string",
-      "title": "Asndop integration key (optional)",
-      "description": "Integration key (starts with asi_) created by an ADMIN in the console, Connectors screen, and shown only once. Authenticates the asndop-key MCP server for CI and agents without a browser. Leave empty to sign in with OAuth through the asndop server.",
+      "title": "Asndop integration key",
+      "description": "Integration key (starts with asi_) created by an ADMIN in the Asndop console, Connectors screen, and shown only once. Authenticates the asndop MCP server. Claude Code keeps it in your system's secure storage, never in the conversation or in settings.json.",
       "sensitive": true
     }
-  }
+  },
+  "license": "MIT"
 }

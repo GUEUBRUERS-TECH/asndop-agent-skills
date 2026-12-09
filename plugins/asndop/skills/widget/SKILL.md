@@ -19,7 +19,7 @@ It covers the widget itself. Pair it with:
 
 ## Before you start
 
-- **Connect to the Asndop MCP server.** Use `asndop` (OAuth) or `asndop-key` (integration key), as described in `onboarding`. Call `whoami` for the company, `consoleUrl`, and `writeDomains`, then `integration_status` for the `offer`.
+- **Connect to the Asndop MCP server.** Use `asndop`, configured with the integration key, as described in `onboarding`. Call `whoami` for the company, `consoleUrl`, and `writeDomains`, then `integration_status` for the `offer`.
 - **Know where the widget is served from.** The script is `<api_base>/widget/v1/asndop.js` and the tag's `api-base` is `<api_base>`: `https://api.asndop.com` in Cloud, the installation's public URL on-premises. On-premises, the licence must be active, or the widget refuses to open a session (see `on-premise`).
 - **Get the public widget key and the origins.** Call `get_widget_integration`, `list_widget_keys`, and `list_origins`. The widget key (`gbw_pub_…`) is public: it can sit in front-end code and environment files. Or take it from `integration_prompt(step: "WIDGET_SEEN")`, which is filled with the company's key, origins, and languages.
 - **Read the host app before you write.** Find the framework, the signed-in layout (the widget belongs to pages behind sign-in), the i18n library and the current locale, the router, the sign-out handler, and how environment variables reach the front end.

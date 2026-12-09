@@ -19,7 +19,7 @@ Pair it with:
 
 ## Before you start
 
-- **Connect to the Asndop MCP server** (`asndop` or `asndop-key`, see `onboarding`). Call `whoami` and `integration_status`.
+- **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status`.
 - **Read what's declared.** `get_assistant` returns the assistant's configuration, including its context variables; `list_assistant_versions` shows the draft and published versions. Variables are versioned with the assistant, like the prompt.
 - **Read what the page already sends.** Search the host code for `setContext(` and the `context` attribute on `<asndop-chat>`. As long as no variable is declared, the assistant receives the free-form context as is. **As soon as the first variable is declared, only declared variables get through**, so declare everything the page already relies on, using aliases for existing keys.
 

@@ -18,7 +18,7 @@ Pair it with:
 
 ## Before you start
 
-- **Connect to the Asndop MCP server** (`asndop` with OAuth, or `asndop-key`, see `onboarding`). Call `whoami` and `integration_status` for the `offer`.
+- **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status` for the `offer`.
 - **Read the current mode** with `get_identity_proof`: `config.mode`, its parameters, `identityLevel`, and any `transition` (old mode still accepted until a date). Never change a mode that already works in production without saying what breaks during the switch.
 - **Read the host's authentication before you recommend anything.** Find out, in the codebase or by asking:
   - how users sign in: session cookie (`HttpOnly` or not), OIDC/OAuth with a Bearer token in the browser (Keycloak JS, `oidc-client-ts`, MSAL, Auth0 SPA), or server-side sessions only;
