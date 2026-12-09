@@ -40,8 +40,8 @@ Listed by the server only when the domain is granted to the connection (`whoami.
 | Domain | Tools |
 |---|---|
 | `widget` | `create_widget_key`, `replace_origins` (full list), `update_widget_theme` |
-| `identite` | `update_identity_proof` (on-premises only; in Cloud the proof mode is set in the console) |
-| `outils` | `create_openapi_source` (`name`, `pathPrefix`, `publishAs` `HTTP` or `HOST`, `documentUrl`), `run_openapi_import`, `list_openapi_candidates` / `get_openapi_candidate` (read), `replace_openapi_curation`, `update_openapi_selection` (`select`, `deselect`), `publish_openapi_selection` (`candidateIds`, `enableNew`, `dryRun` first) |
+| `identite` | `update_identity_proof` (on-premises only; in Cloud the Asndop team sets the proof mode) |
+| `outils` (on-premises only: in Cloud, the Asndop team imports and publishes tools, D16 — draft the request for the company space instead) | `create_openapi_source` (`name`, `pathPrefix`, `publishAs` `HTTP` or `HOST`, `documentUrl`), `run_openapi_import`, `list_openapi_candidates` / `get_openapi_candidate` (read), `replace_openapi_curation`, `update_openapi_selection` (`select`, `deselect`), `publish_openapi_selection` (`candidateIds`, `enableNew`, `dryRun` first) |
 | `contexte` | `set_context_variables` (replaces the draft's context variables only) |
 | `assistant` | `update_assistant_draft` (full replacement: send back every field read by `get_assistant`), `publish_assistant_version`, `activate_assistant_version` |
 
