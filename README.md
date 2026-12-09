@@ -21,12 +21,12 @@ The console's **Integration** page gives you a ready-to-paste prompt for each st
 
 ## Configure
 
-Claude Code asks for these options when the plugin is enabled. Change them later with `/plugin` or `/config`.
+After `claude plugin install`, Claude Code lists the options still to set. Set them, and change them later, with `/plugin configure asndop@asndop-agent-skills` in Claude Code (verified with Claude Code 2.1.281: the key is masked in the form and stored outside `settings.json`).
 
 | Option | Required | Value |
 | --- | --- | --- |
 | `api_base` | Yes | Root URL of the Asndop API, without a trailing slash. Cloud: `https://api.asndop.com` (default). On-premises: your installation's public URL (`ASNDOP_PUBLIC_URL`). |
-| `integration_key` | Yes (asked by Claude Code) | Integration key (`asi_…`). An `ADMIN` creates it in the console's **Connectors** screen; it's shown once. Claude Code asks for it when the plugin is enabled and stores it in your system's secure storage, never in `settings.json` nor in the conversation. To change it: `/plugin` → **Installed** → **asndop** → **Configure**. |
+| `integration_key` | Yes (asked by Claude Code) | Integration key (`asi_…`). An `ADMIN` creates it in the console's **Connectors** screen; it's shown once. Claude Code asks for it in the plugin configuration and stores it in your system's secure storage, never in `settings.json` nor in the conversation. To set or change it: `/plugin configure asndop@asndop-agent-skills` in Claude Code. |
 
 The plugin declares one MCP server, `asndop`, on `<api_base>/mcp/v1`, authenticated by the integration key. Never paste the key into a conversation; if it happens, revoke it in **Connectors** and create a new one.
 
@@ -71,7 +71,7 @@ Set `api_base` to your installation's URL. `docs_search` uses the documentation 
 Plugin Claude Code pour intégrer l'assistant [Asndop](https://asndop.com) dans votre application, en Cloud ou sur site. Chaque skill guide Claude Code pour une tâche d'intégration. Le plugin branche aussi le serveur MCP Asndop de votre compagnie, qui lit votre checklist d'intégration et votre configuration. Il n'écrit jamais rien dans Asndop sans votre accord explicite.
 
 - **Installation** : `claude plugin marketplace add GUEUBRUERS-TECH/asndop-agent-skills`, puis `claude plugin install asndop@asndop-agent-skills`, puis `/asndop:onboarding` pour l'audit fait / manquant / indéterminable.
-- **Configuration** : `api_base` (`https://api.asndop.com` en Cloud, l'URL publique de l'installation sur site) ; `integration_key` (clé `asi_…` créée par un ADMIN dans l'écran Connecteurs, demandée par Claude Code à l'activation du plugin et conservée dans le stockage sécurisé du système ; pour la changer : `/plugin`, onglet Installed, plugin asndop, Configure). Ne jamais la coller dans une conversation : si c'est arrivé, la révoquer et en créer une autre.
+- **Configuration** : `api_base` (`https://api.asndop.com` en Cloud, l'URL publique de l'installation sur site) ; `integration_key` (clé `asi_…` créée par un ADMIN dans l'écran Connecteurs, demandée par Claude Code dans la configuration du plugin et conservée dans le stockage sécurisé du système ; pour la saisir ou la changer : `/plugin configure asndop@asndop-agent-skills` dans Claude Code). Ne jamais la coller dans une conversation : si c'est arrivé, la révoquer et en créer une autre.
 - **Un serveur MCP** `asndop` sur `<api_base>/mcp/v1`, authentifié par la clé d'intégration.
 - **Lecture par défaut** : un ADMIN accorde l'écriture par domaine (`widget`, `identite`, `outils`, `contexte`, `assistant`) dans l'écran Connecteurs. Jamais d'écriture sur les membres, les clés du modèle IA, la facturation, les licences et la confidentialité.
 - **Sur site sans Internet** : `claude --plugin-dir <dossier>/plugins/asndop`, avec `api_base` égal à l'URL de l'installation.
