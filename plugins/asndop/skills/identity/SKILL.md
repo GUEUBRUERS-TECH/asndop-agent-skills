@@ -222,7 +222,7 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 - **Never put the company key in the browser**, a front-end variable, or a mobile app bundle.
 - **Don't let identity grant rights.** The host's API keeps checking every request; the identity only tells Asndop who is chatting.
 - **Don't rely on `DECLARED_BY_HOST_PAGE` for server-called tools.**
-- **Use `docs_search`** for the modes' current guarantees and parameters instead of recopying them.
+- **Use `docs_search` from `asndop-docs`** (public, no key) for the modes' current guarantees and parameters instead of recopying them.
 
 ## Common pitfalls
 

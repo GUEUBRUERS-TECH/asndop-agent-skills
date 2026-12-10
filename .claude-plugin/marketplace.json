@@ -10,7 +10,7 @@
     {
       "name": "asndop",
       "source": "./plugins/asndop",
-      "description": "Integrate the Asndop assistant into your application: audit, widget, identity, tools, context, testing, on-premises and go-live skills, with your company's Asndop MCP server."
+      "description": "Integrate the Asndop assistant into your application: audit, widget, identity, tools, context, testing, on-premises and go-live skills, with Asndop's public documentation server (no key) and your company's Asndop MCP server."
     }
   ]
 }

@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "asndop-docs": {
+      "type": "http",
+      "url": "${user_config.api_base}/mcp/docs/v1"
+    },
     "asndop": {
       "type": "http",
       "url": "${user_config.api_base}/mcp/v1",
