@@ -80,7 +80,7 @@ Propose one fix, with the current and new value, and wait for a yes. Apply it to
 - **Use realistic but fake data** in simulated responses and variables. No real customer data in test scenarios.
 - **Don't treat a test as a real chat.** A test proves the configuration; `FIRST_CHAT` still needs a real conversation in the app.
 - **Mind the daily limit.** Group the scenarios; don't loop on the same test.
-- **Use `docs_search`** for the current behaviour of the panel.
+- **Use `docs_search` from `asndop-docs`** (public, no key) for the current behaviour of the panel.
 
 ## Common pitfalls
 

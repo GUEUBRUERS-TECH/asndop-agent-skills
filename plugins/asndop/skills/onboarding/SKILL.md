@@ -25,7 +25,9 @@ Code-side items — the script and tag in the host app, the `userinfo` route, th
 
 ## Before you start
 
-- **Find the Asndop MCP server.** The plugin declares one server, `asndop`, on `<api_base>/mcp/v1` (this plugin is configured with `api_base` = `${user_config.api_base}`). It authenticates with the company's **integration key** (`asi_…`), sent by Claude Code as `Authorization: Bearer …`. Its tools are named `mcp__plugin_asndop_asndop__<tool>`.
+- **Know the two Asndop MCP servers.** The plugin declares (this plugin is configured with `api_base` = `${user_config.api_base}`):
+  - `asndop-docs`, on `<api_base>/mcp/docs/v1`, **public, no key**: `docs_search(query, locale, limit)` and `integration_guide(step, locale, offer)`, the generic guide of each integration step. Its tools are named `mcp__plugin_asndop_asndop-docs__<tool>`. Use it for every documentation question, even before any key is set.
+  - `asndop`, on `<api_base>/mcp/v1`, authenticated with the company's **integration key** (`asi_…`), sent by Claude Code as `Authorization: Bearer …`: the company's checklist, configuration and tools. Its tools are named `mcp__plugin_asndop_asndop__<tool>`. Use it only for what belongs to the company.
 - **The key is configured by the user, never in the chat.** An `ADMIN` creates it in the console's **Connectors** screen (it's shown once). Claude Code takes it in the plugin configuration (option `integration_key`, marked sensitive, masked when typed) and keeps it in the system's secure storage. If the key isn't configured — the `asndop` server is missing from `/mcp`, or `whoami` fails with `401` `integration.unauthorized` — tell the user to run `/plugin configure asndop@asndop-agent-skills` in Claude Code to enter the key (Claude Code also lists the options still to set after `claude plugin install`). **Never ask the user to paste the key into the conversation.** If they paste one anyway, don't use it: tell them to revoke it in **Connectors** right away and create a new one, then enter the new one with `/plugin configure asndop@asndop-agent-skills`.
 - **The company comes from the connection.** No tool takes a company argument. `whoami` returns the company, the connection, the person, the write domains granted to this connection (`writeDomains`), `apiBase`, `mcpUrl`, `consoleUrl`, and `connectorsUrl`.
 - **Know the offer.** `integration_status` returns `offer`: `CLOUD` or `ON_PREMISE`. On-premises, the MCP server is served by the installation itself, so `api_base` must be the installation's public URL, not `https://api.asndop.com`.
@@ -36,12 +38,12 @@ Code-side items — the script and tag in the host app, the `userinfo` route, th
 
 Pick the highest-ranked method that's available to you:
 
-1. **Asndop MCP server** — if `whoami` and `integration_status` from `asndop` are in your toolset, use them. **Always prefer this.**
+1. **Asndop MCP server** — if `whoami` and `integration_status` from `asndop` are in your toolset, use them. **Always prefer this.** Without a key, you can still explain each step with `integration_guide` from `asndop-docs`, but you can't tell the company's state.
 2. **Console (manual)** — if no server connects, walk the user through the console's **Integration** page (first entry of "My space" until everything is done) and ask them to tell you each step's state. In Cloud the console is `https://console.asndop.com`; on-premises it's the installation's public URL.
 
 If the server doesn't connect, check in this order: `api_base` (Cloud `https://api.asndop.com`, on-premises the installation URL, no trailing slash, no `/mcp/v1`); then that the key was entered in the plugin configuration (`/plugin configure asndop@asndop-agent-skills`) and isn't revoked or expired in **Connectors**. An installation without Internet access can't reach `asndop.com`: install the plugin from a local folder (`claude --plugin-dir <folder>`) and rely on the documentation embedded in the installation.
 
-> Asndop's MCP server is stateless Streamable HTTP. Besides its own four tools — `whoami`, `integration_status`, `integration_prompt(step, locale)`, `docs_search(query, locale, limit)` — it exposes one tool per operation of the customer console, generated from the console's operation manifests: `get_company`, `get_widget_integration`, `list_widget_keys`, `list_origins`, `get_identity_proof`, `list_tool_bindings`, `get_assistant`, `list_assistant_versions`, `list_llm_models`, `get_company_subscription`, `get_company_usage_quota`, `list_company_licenses`, `list_company_domains`, `preview_conversation_retention`, and more. Each carries the MCP annotations `readOnlyHint` and `destructiveHint`. Write tools are listed only when their domain is granted to the connection; called without the grant, a write returns `integration.write_not_granted` with `connectorsUrl`. Errors come back as `{ "code": "…", "message": "…" }` in the tool result.
+> Asndop's MCP server is stateless Streamable HTTP. Besides its own four tools — `whoami`, `integration_status`, `integration_prompt(step, locale)`, `docs_search(query, locale, limit)` (the same search as `asndop-docs`) — it exposes one tool per operation of the customer console, generated from the console's operation manifests: `get_company`, `get_widget_integration`, `list_widget_keys`, `list_origins`, `get_identity_proof`, `list_tool_bindings`, `get_assistant`, `list_assistant_versions`, `list_llm_models`, `get_company_subscription`, `get_company_usage_quota`, `list_company_licenses`, `list_company_domains`, `preview_conversation_retention`, and more. Each carries the MCP annotations `readOnlyHint` and `destructiveHint`. Write tools are listed only when their domain is granted to the connection; called without the grant, a write returns `integration.write_not_granted` with `connectorsUrl`. Errors come back as `{ "code": "…", "message": "…" }` in the tool result.
 
 ## Step 1: Audit the integration (read-only)
 
@@ -126,7 +128,7 @@ These have no MCP write, by design. Give the user the console location and re-re
 - **Never ask for a secret in the chat** — integration key (`asi_…`), AI model key, company key (`gbk_…`), licence key — and never write one into a versioned file. A key pasted into the chat is exposed: have it revoked and replaced. Tell the user where to find it and where to put it (plugin configuration, secret manager, `.env` kept out of git).
 - **Never pass a company ID as a tool argument.** The company comes from the integration key.
 - **Don't treat `UNKNOWN` as missing, or `FORCED` as proven.** Say which signal you couldn't see.
-- **Don't copy the documentation.** Use `docs_search` and link the page; the documentation is versioned with the product, your memory isn't.
+- **Don't copy the documentation.** Use `docs_search` from `asndop-docs` (public, no key) and link the page; the documentation is versioned with the product, your memory isn't.
 - **Leave the host application's code to the matching skill**, and only change it with the user's agreement.
 
 ## Common pitfalls
@@ -139,7 +141,7 @@ These have no MCP write, by design. Give the user the console location and re-re
 
 ## Related docs
 
-Prefer `docs_search` (it returns the current page and excerpt in the user's language). The pages:
+Prefer `docs_search` from `asndop-docs` (public, no key; it returns the current page and excerpt in the user's language). The pages:
 
 - [Integrate with Claude Code](https://asndop.com/en/docs/integrate-with-claude-code) ([fr](https://asndop.com/docs/integrer-avec-claude-code), [de](https://asndop.com/de/dokumentation/mit-claude-code-integrieren))
 - [Get started with Cloud](https://asndop.com/en/docs/cloud-get-started)

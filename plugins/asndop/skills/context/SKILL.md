@@ -121,7 +121,7 @@ Angular: call `setContext` on `NavigationEnd`, reading the identifier from `Acti
 - **Never bind a right.** Roles, tenants, other users' IDs stay under the host's control.
 - **Never send secrets or tokens** in the context. It goes to the AI model with the conversation.
 - **Declare existing keys before switching** to declared variables, or the page's current context stops getting through.
-- **Use `docs_search`** for the current rules rather than recopying them.
+- **Use `docs_search` from `asndop-docs`** (public, no key) for the current rules rather than recopying them.
 
 ## Common pitfalls
 

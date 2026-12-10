@@ -73,7 +73,7 @@ Curation is kept across re-imports. Propose it as a table the user can approve l
 - **Sensitive fields** — mark balances, amounts, or confidential identifiers with `x-gbot-sensitive` so they're masked in the audit log.
 - **Idempotency** — for writes, `idempotencyBodyField` injects the confirmed action's ID into the body, so a retry never duplicates the action.
 
-Use `docs_search("tools and actions curation")` for the current options, rather than this list.
+Use `docs_search("tools and actions curation")` from `asndop-docs` for the current options, rather than this list.
 
 ## Step 3: Host tools, if the API is only reachable from the browser
 
@@ -127,7 +127,7 @@ When the API changes, re-import: the diff shows added, changed, and removed oper
 - **Never expose a parameter that amounts to a right** — role, tenant, another user's ID — to the model.
 - **Never add a credential to a host tool** that the page doesn't already have, and never put a secret in front-end code or a versioned file.
 - **Keep the host's API in charge.** It must check every call as if it came from its own UI.
-- **Use `docs_search`** for curation options rather than recopying the documentation.
+- **Use `docs_search` from `asndop-docs`** (public, no key) for curation options rather than recopying the documentation.
 
 ## Common pitfalls
 

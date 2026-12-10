@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "asndop",
   "displayName": "Asndop",
-  "version": "0.1.0",
-  "description": "Integrate the Asndop assistant into your application: audit, widget, identity, tools, context, testing, on-premises and go-live skills, with your company's Asndop MCP server.",
+  "version": "0.2.0",
+  "description": "Integrate the Asndop assistant into your application: audit, widget, identity, tools, context, testing, on-premises and go-live skills, with Asndop's public documentation server (no key) and your company's Asndop MCP server.",
   "author": {
     "name": "GUEUBRUERS",
     "url": "https://asndop.com"
@@ -24,14 +24,14 @@
     "api_base": {
       "type": "string",
       "title": "Asndop API base URL",
-      "description": "Root URL of the Asndop API, without a trailing slash. Cloud: https://api.asndop.com. On-premises: the public URL of your installation (ASNDOP_PUBLIC_URL), for example https://assistant.example.com. The asndop MCP server connects to <api_base>/mcp/v1.",
+      "description": "Root URL of the Asndop API, without a trailing slash. Cloud: https://api.asndop.com. On-premises: the public URL of your installation (ASNDOP_PUBLIC_URL), for example https://assistant.example.com. The asndop-docs MCP server connects to <api_base>/mcp/docs/v1 (no key), the asndop MCP server to <api_base>/mcp/v1.",
       "default": "https://api.asndop.com",
       "required": true
     },
     "integration_key": {
       "type": "string",
       "title": "Asndop integration key",
-      "description": "Integration key (starts with asi_) created by an ADMIN in the Asndop console, Connectors screen, and shown only once. Authenticates the asndop MCP server. Claude Code keeps it in your system's secure storage, never in the conversation or in settings.json.",
+      "description": "Optional. Integration key (starts with asi_) created by an ADMIN in the Asndop console, Connectors screen, and shown only once. Authenticates the asndop MCP server (your company's checklist and tools); the documentation server asndop-docs works without it. Claude Code keeps it in your system's secure storage, never in the conversation or in settings.json.",
       "sensitive": true
     }
   },

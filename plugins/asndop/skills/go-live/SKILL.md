@@ -82,7 +82,7 @@ Write down what passed and what didn't. Fix one thing at a time with the matchin
 - **Never write to Asndop without the user's explicit yes**, even when a domain is granted.
 - **Never ask for or print a secret**, and never paste real personal data into the chat.
 - **Don't switch the production widget on before** the published version, identity mode, and tools have passed `testing`.
-- **Use `docs_search`** for current prices, limits, and plan rules: they change, and they differ by offer.
+- **Use `docs_search` from `asndop-docs`** (public, no key) for current prices, limits, and plan rules: they change, and they differ by offer.
 
 ## Common pitfalls
 
