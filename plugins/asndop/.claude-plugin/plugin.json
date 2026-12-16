@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "asndop",
   "displayName": "Asndop",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Integrate the Asndop assistant into your application: audit, widget, identity, tools, context, testing, on-premises and go-live skills, with Asndop's public documentation server (no key) and your company's Asndop MCP server.",
   "author": {
     "name": "GUEUBRUERS",

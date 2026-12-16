@@ -133,7 +133,9 @@ When the API changes, re-import: the diff shows added, changed, and removed oper
 
 - **Too many tools.** Fifty raw operations confuse the model and cost tokens. Start small.
 - **Developer descriptions.** "Returns OrderDTO" doesn't tell the model when to call the tool.
-- **Paths outside the allowlist.** The tool imports but can't be published or executed.
+- **Paths outside the allowlist.** The tool imports but can't be published or executed. The source reports `pathAllowed: false`; the allowlist is set in the console, not through the MCP server.
+- **A spec whose paths already carry the prefix.** The full path is `pathPrefix` + the operation's path, and `pathPrefix` can't be empty or `/`. With paths like `/api/orders`, either make them relative (`/orders`, prefix `/api`) or use a prefix that the spec's paths don't repeat.
+- **A `documentUrl` the server may not fetch.** It must pass the outbound URL policy (`import.url_not_allowed`, for example a private address). Then create the source without `documentUrl` and have the user upload the file in the console's **OpenAPI import** screen: uploading isn't available through the MCP server.
 - **A server-called tool on an intranet API.** The Asndop Cloud can't reach it. Use host tools, or run on-premises.
 - **A host tool name that doesn't match the binding.** The widget answers `host_tool.not_registered`.
 - **Forgetting to publish.** Draft changes aren't live; `TOOLS_PUBLISHED` reads the published version.
