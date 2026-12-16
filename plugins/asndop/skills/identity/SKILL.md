@@ -34,6 +34,8 @@ Pair it with:
 
 Setting the mode is a write in the `identite` domain. Propose it, wait for a yes, and call the tool only if `whoami.writeDomains` contains `identite`. Otherwise give the console steps.
 
+**In Cloud, the Asndop team sets the proof mode.** Neither the company's `ADMIN` nor the MCP server can change it: the console's **Identity** screen is read-only for the company (`403`), and `update_identity_proof` is listed on-premises only. In Cloud, write the host code, then draft the request for the Asndop team — mode and every parameter, as in Step 3 — for the user to file in the company space (**Requests**, `/compagnie/demandes`). Never file it yourself. The team needs a temporary support access to the company's security settings, which an `ADMIN` grants.
+
 ## Step 1: Choose the mode
 
 | Mode | Who checks the identity | Host change | Pick it when |
@@ -47,7 +49,7 @@ Setting the mode is a write in the `identite` domain. Propose it, wait for a yes
 Guidance:
 
 - In **production with server-called tools**, recommend a verified mode: `HOST_PAGE_JWT`, `HOST_BACKEND`, or `GATEWAY_RELAYED_JWT`.
-- `DECLARED_BY_HOST_PAGE` is fine to start, and for assistants whose actions all run in the browser with the user's session. A modified page can declare another `sub`, so say so.
+- `DECLARED_BY_HOST_PAGE` is fine to start, and for assistants whose actions all run in the browser with the user's session. A modified page can declare another `sub`, so say so. **It never completes the `IDENTITY_PROVEN` step**: a declared identity isn't a proof (`IDENTITY_MODE_SET` stays unmet at the `DECLARED` level). Say so before the user picks it, and propose a verified mode when the checklist must read `DONE`.
 - Present at most two options, with what each guarantees and doesn't, and let the user decide. Use `docs_search("identity and proof")` for the current guarantees rather than paraphrasing from memory.
 - Check how the widget opens the session in the chosen mode. The widget opens a session in three ways: `userinfo-path` (`DECLARED_BY_HOST_PAGE`), `setIdentityTokenProvider()` (`HOST_PAGE_JWT`), and `setSession()` (`HOST_BACKEND`). For `GATEWAY_RELAYED_JWT` and `USERINFO_SERVER_SIDE`, confirm with `docs_search` how the user's widget version opens the session before writing code. If you can't confirm it, say so and recommend `HOST_PAGE_JWT` or `HOST_BACKEND` instead.
 
@@ -202,14 +204,14 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 ## Step 3: Set the mode in Asndop
 
 1. Show the user the full proposed configuration: mode, parameters, and, if a mode is already active, a `transitionHours` window during which the old mode is still accepted, so live users aren't cut off.
-2. Wait for a clear yes. If `identite` is granted, call the write tool; otherwise give the steps of the **Identity** screen (`consoleUrl` + `/identite`).
+2. Wait for a clear yes. On-premises, if `identite` is granted, call the write tool; otherwise give the steps of the **Identity** screen (`consoleUrl` + `/identite`). In Cloud, draft the request for the Asndop team instead (see [Choose your method](#choose-your-method)).
 3. Re-read with `get_identity_proof`.
 
 ## Step 4: Prove it with a real session
 
 1. Start the app on a declared origin, sign in, and open the widget.
 2. A failure shows in the browser console or as `asndop:error`: `session.proof_mode_mismatch` means the page and Asndop disagree on the mode; `session.host_session_required` means no token was handed over; a `401` points to the issuer, JWKS, audience, or expiry. Compare the token's claims (decode it locally, never paste it into a chat or a website) with the configured parameters.
-3. Re-run `integration_status`. `IDENTITY_PROVEN` turns `DONE` when a mode is set (`IDENTITY_MODE_SET`) and one session's proof has succeeded (`IDENTITY_PROOF_SUCCEEDED`).
+3. Re-run `integration_status`. `IDENTITY_PROVEN` turns `DONE` when a verified mode is set (`IDENTITY_MODE_SET`: any mode but `DECLARED_BY_HOST_PAGE`) and one session's proof has succeeded (`IDENTITY_PROOF_SUCCEEDED`).
 
 ## Done when
 
@@ -226,6 +228,8 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 
 ## Common pitfalls
 
+- **Expecting `DECLARED_BY_HOST_PAGE` to complete the checklist.** The widget works, but `IDENTITY_PROVEN` stays missing: switch to a verified mode.
+- **Telling a Cloud company to change the mode in the console.** Its **Identity** screen is read-only: draft the request for the Asndop team.
 - **An unstable `sub`.** Emails and usernames change; Asndop would see a new user and lose the history.
 - **`iss` mismatch.** `https://idp.example.com/realms/app` and `https://idp.example.com/realms/app/` are different issuers. Copy `issuer` from the discovery document.
 - **A JWKS on a private network with Cloud.** The Asndop Cloud can't reach it. Use a public JWKS, or `HOST_BACKEND`.

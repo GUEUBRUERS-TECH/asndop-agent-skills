@@ -61,7 +61,7 @@ The checklist depends on the offer:
 | `LLM_KEY`                | Both            | An AI model key is saved and tested (`LLM_KEY_TESTED`), or free credit remains in Cloud (`PLATFORM_CREDIT_LEFT`) | `onboarding` |
 | `WIDGET_CONFIGURED`      | Both            | An active widget key and at least one declared origin (`WIDGET_KEY_AND_ORIGIN`)                         | `widget`     |
 | `WIDGET_SEEN`            | Both            | At least one session opened from a declared origin (`WIDGET_SESSION_OPENED`)                            | `widget`     |
-| `IDENTITY_PROVEN`        | Both            | A proof mode is set (`IDENTITY_MODE_SET`) and at least one session's proof succeeded (`IDENTITY_PROOF_SUCCEEDED`) | `identity`   |
+| `IDENTITY_PROVEN`        | Both            | A verified proof mode is set (`IDENTITY_MODE_SET`; `DECLARED_BY_HOST_PAGE` never meets it) and at least one session's proof succeeded (`IDENTITY_PROOF_SUCCEEDED`) | `identity`   |
 | `TOOLS_PUBLISHED`        | Both            | At least one active tool in the published assistant version (`TOOLS_PUBLISHED`)                        | `tools`      |
 | `ASSISTANT_TESTED`       | Both            | At least one finished "Test the assistant" run (`ASSISTANT_TEST_ANSWERED`)                              | `testing`    |
 | `FIRST_CHAT`             | Both            | At least one counted chat (`REAL_CHAT_COUNTED`)                                                         | `go-live`    |
