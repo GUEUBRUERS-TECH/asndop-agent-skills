@@ -59,6 +59,8 @@ The licence key is a secret. Never ask for it in the chat. The user pastes it in
 
 A licence works on one installation. It must be activated before its activation deadline (30 days after issue by default). Moving it uses the transfer in the Cloud company account. A 14-day self-service trial exists; see `docs_search("licence trial")`. `integration_status` on the installation turns `INSTALLATION_ACTIVATED` to `DONE`; without activation, the widget refuses sessions with `license.inactive`.
 
+The licence also sets how many widgets the installation can run. A licence issued before multi-widget support covers 1 widget. Creating a widget beyond the limit fails with `license.widget_limit`. If the licence is reduced, the oldest active widgets keep serving and the others refuse sessions with the same code. More widgets need a new licence from the Cloud company account; each widget is priced as one licence.
+
 ## Step 3: Prove the licence's domains (`DOMAINS_PROVEN`)
 
 The licence's domains are proven in the **Cloud company account** (**Company > Domains**, `/compagnie/domaines`). For each domain not yet `DNS_VERIFIED`:

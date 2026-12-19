@@ -40,6 +40,16 @@ Asndop settings — a widget key, an origin, the appearance — are writes in th
 
 `WIDGET_CONFIGURED` turns `DONE` once a key is active and one origin is declared.
 
+### Several widgets in one company
+
+A company can run several widgets, for example one in its signed-in application and one, anonymous, on its public site. Each widget has its own key, origins, proof mode, appearance, assistant, and licence. Members, tools, models, and data stay shared by the company.
+
+- Call `list_widgets` first. If it returns only the default widget, nothing changes: the tools above work as before.
+- With several widgets, ask the user which application the widget is for, then pass that widget's `widgetId` to `list_widget_keys`, `list_origins`, `get_widget_theme`, `get_widget_integration`, `integration_status`, and the write tools. If you omit `widgetId`, the tools use the default widget.
+- All of a widget's origins must belong to **one registrable domain** (for example `app.example.com` and `www.example.com`), with at most 5 origins by default. `localhost` and IP addresses used for development don't count. Refusals read `widget.origins_domain_mismatch` and `widget.origins_too_many`. Only the Asndop team can grant an exception. A different domain usually means a different widget.
+- A widget without an active licence doesn't serve: conversations are refused with `subscription.expired`. A suspended widget answers `widget.suspended`. In Cloud, the user buys the new widget's licence in the console (**Plans**), or asks the Asndop team to activate it. On-premises, the signed licence sets how many widgets can serve (`license.widget_limit`).
+- Creating, duplicating, or suspending a widget is a console action (**Widgets** screen). Don't do it on the user's behalf.
+
 ## Step 2: Add the widget to the host application
 
 The widget is a web component. Every integration does the same five things:
@@ -329,6 +339,7 @@ With `@ngx-translate` or Angular i18n, call `setLocale` when the language change
 - **Declare only origins the user confirms**, never a wildcard, never someone else's domain.
 - **Never put a secret in front-end code or a versioned file.** Only the public widget key (`gbw_pub_…`) belongs in the browser.
 - **One widget per page.** Mount `<asndop-chat>` once in the signed-in layout, not in each page.
+- **Use the right widget's key.** With several widgets, each application gets the key of its own widget, never another widget's key.
 - **Don't recopy the documentation.** Use `docs_search` for attributes, methods, and events; link the quickstart.
 
 ## Common pitfalls
