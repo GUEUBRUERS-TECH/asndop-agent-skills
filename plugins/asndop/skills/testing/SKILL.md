@@ -22,16 +22,17 @@ Asndop has no separate sandbox account. Testing happens in the customer console'
 ## Before you start
 
 - **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status`.
+- **Pick the assistant.** Call `list_assistants`. With several assistants, ask which one the user means (`list_widgets` shows the assistant each widget uses) and pass its `assistantId` to `get_assistant`, `list_assistant_versions`, and `list_tool_bindings`; without it, the tools use the default assistant.
 - **Read what will be tested**: `get_assistant` (prompt, model, context variables, options), `list_assistant_versions` (draft vs published), `list_tool_bindings` (active tools, effect, mode `REGISTERED` or HTTP), and `get_identity_proof`.
-- **Check who can run it.** The panel is reserved to the roles that configure the assistant. If the user can't see the **Test the assistant** button in the **Assistant** screen, an `ADMIN` must run the tests.
+- **Check who can run it.** The panel is reserved to the roles that configure the assistant. If the user can't see the **Test the assistant** button in the header of the assistant's detail (**Assistants** menu), an `ADMIN` must run the tests.
 - **Check the AI key or credit.** `LLM_KEY` must be done, or the test fails like a real chat would.
 
 ## Choose your method
 
 There's no MCP tool that runs a test conversation: tests run in the console, by the user. Your part is to prepare them, read the results the user reports (or the **Details** pane they share), and propose fixes.
 
-1. **Asndop MCP server + console** — read the configuration through the MCP server, prepare the scenarios, have the user run them in **Assistant > Test the assistant**, then read the results with them. **Always prefer this.**
-2. **Console only** — without a connected server, ask the user to share the prompt and the list of active tools from the **Assistant** and **OpenAPI import** screens.
+1. **Asndop MCP server + console** — read the configuration through the MCP server, prepare the scenarios, have the user run them with **Test the assistant**, in the header of the assistant's detail (**Assistants** menu), then read the results with them. **Always prefer this.**
+2. **Console only** — without a connected server, ask the user to share the prompt and the list of enabled tools from the assistant's **Prompt** and **Enabled tools** tabs (**Assistants** menu).
 
 Fixes to the prompt, curation, or variables are writes in the `assistant`, `outils`, or `contexte` domains. Propose each one, wait for a yes, and call a tool only if it's granted. Otherwise give the console steps.
 
@@ -44,12 +45,15 @@ Write three to five test conversations that real users would have, in the langua
 - **A write**: expected, a confirmation card with readable labels (`x-gbot-display`), the exact parameters, and the right colour (write or destructive). The confirmation is simulated.
 - **An ambiguous request** without context: expected, the assistant asks which item instead of acting on all of them.
 - **An out-of-scope or forbidden request**: expected, a refusal or a pointer to the right screen, no tool call.
+- **A documentation question**, if `documentation_search` is enabled on the assistant (**Enabled tools** tab): expected, an answer drawn from the documentation search.
+
+If an anonymous widget uses the assistant, the test simulates an anonymous visitor with that widget's public access (output-token cap, tool calls per turn, contact link), read with `get_widget_public_access`. These settings come from the widget's **Public access** tab, not from the assistant: they apply without republishing it.
 
 For each, give the user: the simulated user (name, language), the simulated page and variables, the message, the simulated host-tool response if one is needed (a realistic JSON, without real personal data), and what a correct answer looks like.
 
 ## Step 2: Run them in the console
 
-Guide the user: **Assistant** screen (`consoleUrl` + `/assistant`), **Test the assistant**, choose the version (draft or published), set the simulated user, page, and variables, then send each message. The **Test mode** banner stays visible.
+Guide the user: **Assistants** menu (`consoleUrl` + `/assistants`; a company with a single assistant lands straight on its detail, `/assistants/{assistantId}/prompt`), open the assistant, click **Test the assistant** in its header, choose the version (draft or published), set the simulated user, page, and variables, then send each message. The **Test mode** banner stays visible.
 
 ## Step 3: Read the Details pane
 
@@ -63,7 +67,9 @@ Ask the user to read or share the **Details** pane for each test. It shows the e
 | Confirmation card unreadable | Missing `x-gbot-display` labels or `labelArgument` | Add labels (`tools`) |
 | Write shown as a read, or no card | Wrong effect | Correct the effect (`tools`) |
 | Acts on all items at once | No caution rule | Enable "Ask for the target when it's ambiguous" (`context`) |
-| Long or off-topic answers, wrong tone | Prompt | Propose a prompt change (`assistant` domain) |
+| Long or off-topic answers, wrong tone | Prompt | Propose a prompt change on the **Prompt** tab (`assistant` domain) |
+| Doesn't search the documentation | `documentation_search` not enabled | Enable it on the assistant's **Enabled tools** tab (`tools`) |
+| Anonymous visitor's answer cut short, or wrong contact link | The widget's public access | Adjust the widget's **Public access** tab (`widget`) |
 | Too many input tokens | Too many tools, unfiltered responses | Trim the catalogue, add response filters (`tools`) |
 
 ## Step 4: Fix one thing at a time
