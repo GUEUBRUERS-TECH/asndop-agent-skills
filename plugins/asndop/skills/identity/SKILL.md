@@ -9,7 +9,7 @@ Description (fr) : choisir et mettre en œuvre la façon dont le widget Asndop p
 
 ## When to use this skill
 
-Use this skill when the user needs Asndop to know who is chatting — "which identity mode should we use?", "the widget says I'm not signed in", "connect Asndop to our Keycloak" — or when `onboarding` reports `IDENTITY_PROVEN` as missing. Asndop creates no end-user accounts and never asks for a password: the widget reuses the sign-in already active in the host application, through one of five proof modes set per company.
+Use this skill when the user needs Asndop to know who is chatting — "which identity mode should we use?", "the widget says I'm not signed in", "connect Asndop to our Keycloak" — or when `onboarding` reports `IDENTITY_PROVEN` as missing. Asndop creates no end-user accounts and never asks for a password: the widget reuses the sign-in already active in the host application, through one of five proof modes set per widget: each widget has its own proof mode, on its **Identity** tab.
 
 Pair it with:
 
@@ -19,6 +19,7 @@ Pair it with:
 ## Before you start
 
 - **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status` for the `offer`.
+- **Pick the widget.** Call `list_widgets`. With several widgets, ask which application the user means (one widget per application) and pass that widget's `widgetId` to `get_identity_proof`, `update_identity_proof`, and `integration_status`; without `widgetId`, the tools use the default widget. A widget for anonymous visitors of a public site uses the `ANONYMOUS` mode instead, with its own guardrails on its **Public access** tab (see `widget`): prove identity on the signed-in application's widget.
 - **Read the current mode** with `get_identity_proof`: `config.mode`, its parameters, `identityLevel`, and any `transition` (old mode still accepted until a date). Never change a mode that already works in production without saying what breaks during the switch.
 - **Read the host's authentication before you recommend anything.** Find out, in the codebase or by asking:
   - how users sign in: session cookie (`HttpOnly` or not), OIDC/OAuth with a Bearer token in the browser (Keycloak JS, `oidc-client-ts`, MSAL, Auth0 SPA), or server-side sessions only;
@@ -30,11 +31,11 @@ Pair it with:
 ## Choose your method
 
 1. **Asndop MCP server + edit the code** — read the mode through the MCP server, write the host code, then propose the mode change. **Always prefer this.**
-2. **Console + edit the code** — without a connected server, the user reads and sets the mode in the console's **Identity** screen (`/identite`).
+2. **Console + edit the code** — without a connected server, the user reads and sets the mode on the widget's **Identity** tab, in the console's **Widgets** menu (`/widgets/{widgetId}/identite`; a company with a single widget lands straight on its detail).
 
 Setting the mode is a write in the `identite` domain. Propose it, wait for a yes, and call the tool only if `whoami.writeDomains` contains `identite`. Otherwise give the console steps.
 
-**In Cloud, the Asndop team sets the proof mode.** Neither the company's `ADMIN` nor the MCP server can change it: the console's **Identity** screen is read-only for the company (`403`), and `update_identity_proof` is listed on-premises only. In Cloud, write the host code, then draft the request for the Asndop team — mode and every parameter, as in Step 3 — for the user to file in the company space (**Requests**, `/compagnie/demandes`). Never file it yourself. The team needs a temporary support access to the company's security settings, which an `ADMIN` grants.
+**In Cloud, the Asndop team sets the proof mode.** Neither the company's `ADMIN` nor the MCP server can change it: the widget's **Identity** tab is read-only for the company (`403`), and `update_identity_proof` is listed on-premises only. In Cloud, write the host code, then draft the request for the Asndop team — widget name, mode, and every parameter, as in Step 3 — for the user to file in the company space (**Requests**, `/compagnie/demandes`). Never file it yourself. The team needs a temporary support access to the company's security settings, which an `ADMIN` grants.
 
 ## Step 1: Choose the mode
 
@@ -123,7 +124,7 @@ In Asndop, the mode needs `hostPageJwt.issuer` (the token's exact `iss`), `hostP
 
 Your backend opens the Asndop session for a user it has already authenticated, with the **company key** (`gbk_…`), and returns the short-lived session token to the page.
 
-The company key is a secret. An `ADMIN` creates it in the console's **Widget** screen, company keys section. It's shown once, and at most two keys are active, for rotation. The user stores it in the server's secret manager or environment, for example `ASNDOP_COMPANY_KEY`. Never ask for it in the chat, never write it in a versioned file, never send it to the browser.
+The company key is a secret. An `ADMIN` creates it in the console, on a widget's **Identity** tab (**Widgets** menu), company keys section. Company keys belong to the company, not to one widget. It's shown once, and at most two keys are active, for rotation. The user stores it in the server's secret manager or environment, for example `ASNDOP_COMPANY_KEY`. Never ask for it in the chat, never write it in a versioned file, never send it to the browser.
 
 ```ts
 // Express: POST /api/asndop/session, behind the app's own authentication
@@ -177,7 +178,7 @@ await openAsndopSession()
 widget.addEventListener('asndop:session-required', () => openAsndopSession())
 ```
 
-Rules: `externalUserId` matches `^[A-Za-z0-9._:@-]{1,128}$` and must be stable; `locale` is `fr`, `en`, or `de`; the optional `expiresAt` is capped at 24 hours. On sign-out, call `DELETE <api_base>/v1/sessions/{sessionId}` with the company key, then `widget.clearSession()`. If server-called tools need the user's credentials to call your API, the request's `credentials` object deposits them (`BEARER` or `SESSION_COOKIE_XSRF`); check `docs_search("session opened by your server")` before using it. The mode has no parameters in Asndop. Errors: `session.proof_mode_mismatch` (company not in `HOST_BACKEND`), `auth.company_key_invalid`, `license.inactive` on-premises.
+Rules: `externalUserId` matches `^[A-Za-z0-9._:@-]{1,128}$` and must be stable; `locale` is `fr`, `en`, or `de`; the optional `expiresAt` is capped at 24 hours. With several widgets, add `widgetKey`, the public key of this application's widget: without it, the session opens on the default widget (`session.widget_key_invalid` when the key isn't the company's). On sign-out, call `DELETE <api_base>/v1/sessions/{sessionId}` with the company key, then `widget.clearSession()`. If server-called tools need the user's credentials to call your API, the request's `credentials` object deposits them (`BEARER` or `SESSION_COOKIE_XSRF`); check `docs_search("session opened by your server")` before using it. The mode has no parameters in Asndop. Errors: `session.proof_mode_mismatch` (company not in `HOST_BACKEND`), `auth.company_key_invalid`, `license.inactive` on-premises.
 
 ### `GATEWAY_RELAYED_JWT`: one route on the gateway
 
@@ -204,7 +205,7 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 ## Step 3: Set the mode in Asndop
 
 1. Show the user the full proposed configuration: mode, parameters, and, if a mode is already active, a `transitionHours` window during which the old mode is still accepted, so live users aren't cut off.
-2. Wait for a clear yes. On-premises, if `identite` is granted, call the write tool; otherwise give the steps of the **Identity** screen (`consoleUrl` + `/identite`). In Cloud, draft the request for the Asndop team instead (see [Choose your method](#choose-your-method)).
+2. Wait for a clear yes. On-premises, if `identite` is granted, call the write tool; otherwise give the steps of the widget's **Identity** tab (`consoleUrl` + `/widgets/{widgetId}/identite`). In Cloud, draft the request for the Asndop team instead (see [Choose your method](#choose-your-method)).
 3. Re-read with `get_identity_proof`.
 
 ## Step 4: Prove it with a real session
@@ -229,7 +230,7 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 ## Common pitfalls
 
 - **Expecting `DECLARED_BY_HOST_PAGE` to complete the checklist.** The widget works, but `IDENTITY_PROVEN` stays missing: switch to a verified mode.
-- **Telling a Cloud company to change the mode in the console.** Its **Identity** screen is read-only: draft the request for the Asndop team.
+- **Telling a Cloud company to change the mode in the console.** Its widgets' **Identity** tab is read-only: draft the request for the Asndop team.
 - **An unstable `sub`.** Emails and usernames change; Asndop would see a new user and lose the history.
 - **`iss` mismatch.** `https://idp.example.com/realms/app` and `https://idp.example.com/realms/app/` are different issuers. Copy `issuer` from the discovery document.
 - **A JWKS on a private network with Cloud.** The Asndop Cloud can't reach it. Use a public JWKS, or `HOST_BACKEND`.
