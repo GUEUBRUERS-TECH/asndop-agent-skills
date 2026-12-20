@@ -29,11 +29,12 @@ Run `onboarding` first: every earlier step should be done. This skill doesn't re
 | --- | --- | --- |
 | Published assistant version | `get_assistant`, `list_assistant_versions` | The version tested in `testing` is the published one |
 | Active tools | `list_tool_bindings` | Only the tools the user approved are active |
-| Widget on production | `list_widget_keys`, `list_origins`, `get_widget_integration` | The production origins are declared; the production build uses the right key and `api-base` |
+| Widget on production | `list_widgets`, then `list_widget_keys`, `list_origins`, `get_widget_integration` with each `widgetId` | Each application has its own widget, its production origins are declared, and its production build uses that widget's key and `api-base` |
+| Public access | `get_widget_public_access` (`widgetId`) | For an anonymous widget, ALTCHA, limits, output-token cap, and contact link fit the public traffic |
 | Identity | `get_identity_proof` | A verified mode for server-called tools (see `identity`) |
 | AI model | `list_llm_models`, `integration_status` (`LLM_KEY`) | The company's own key is tested; Cloud free credit doesn't last |
 | Quotas | `get_company_usage`, `get_company_usage_quota` | The monthly volume fits the expected traffic |
-| Retention | `preview_conversation_retention` | The user has chosen how long conversations are kept |
+| Retention | `preview_conversation_retention`, `get_widget_public_access` | The user has chosen how long conversations are kept, for the company and, if needed, per widget |
 | Support access | `list_support_access_grants`, `list_support_access_requests` | No grant left open by mistake |
 
 If the codebase is open, check the production build: the widget's environment variables for the production environment (`…_ASNDOP_ENABLED=true`, key, `api-base`), and that no secret is in front-end code.
@@ -48,7 +49,7 @@ If the codebase is open, check the production build: the widget's environment va
 
 The user decides and pays. Never do it for them.
 
-**Cloud.** A plan sets a monthly volume of chats and a duration: monthly, quarterly (−5%), or annual (−15%). It never covers AI model consumption, which runs on the company's own key. In the console, **Company > Plans** (`/compagnie/forfaits`): calculate the plan, approve the quote (valid 30 days), complete the billing details, then pay the pro forma by bank transfer or card. The plan activates on payment, and the final invoice follows. `get_company_subscription`, `list_company_quotes`, `list_company_proformas`, and `list_company_invoices` show where they are. The Cloud trial lasts 14 days; after that, a plan is required.
+**Cloud.** A plan sets a monthly volume of chats and a duration: monthly, quarterly (−5%), or annual (−15%). It never covers AI model consumption, which runs on the company's own key. In the console, **Company > Plans** (`/compagnie/forfaits`): calculate the plan, approve the quote (valid 30 days), complete the billing details, then pay the pro forma by bank transfer or card. The plan activates on payment, and the final invoice follows. Each widget has its own licence: the widget's **Licence** tab (**Widgets** menu) shows it. `get_company_subscription`, `list_company_quotes`, `list_company_proformas`, and `list_company_invoices` show where they are. The Cloud trial lasts 14 days; after that, a plan is required.
 
 **On-premises.** A paid licence comes from the Cloud company account: the plan produces the licence, which the user then installs and activates (see `on-premise`). `list_company_licenses` in the Cloud and the installation's **License** screen show it.
 
@@ -58,7 +59,7 @@ Re-run `integration_status`: `PRODUCTION` turns `DONE` with a paid plan (`PAID_P
 
 - **Quota**: alerts go out at 80% and 100% of the monthly volume. At 100%, everything stops, including conversations in progress, and the widget shows a neutral message. Service resumes once a top-up (batches of 500 chats, at the plan's unit price, valid until the end of the month) or a new plan is paid. There's never a surprise invoice. Make sure the alert recipients are the right people.
 - **AI costs**: they're billed by the AI provider on the company's key. Suggest a spending limit on the provider's side.
-- **Retention**: `preview_conversation_retention` shows what the current setting would delete. The user sets retention and handles end-user erasure requests in the console; these are privacy settings, never changed through the MCP server.
+- **Retention**: `preview_conversation_retention` shows what the current setting would delete. The user sets retention in the console, for the company and, on a widget's **Public access** tab, for that widget (empty means the company's), and handles end-user erasure requests there too; these are privacy settings, never changed through the MCP server.
 - **Support access**: Asndop support only reads conversations or changes security settings under a time-limited grant from an `ADMIN`. Review open grants.
 
 ## Step 5: Real-conditions acceptance
