@@ -47,7 +47,7 @@ A company can run several widgets, for example one in its signed-in application 
 In the console, the **Widgets** menu (`/widgets`) lists the widgets. Each widget's detail, `/widgets/{widgetId}/{tab}`, has the tabs **Settings** (`reglages`: key, origins, snippet, language), **Identity** (`identite`: proof mode, company keys for `HOST_BACKEND`, allowed paths), **Public access** (`acces-public`), **Theme** (`theme`: theme and logo), **Licence** (`licence`), and **Usage** (`consommation`). English pages carry the `/en/` prefix with the same segments. In French, the tabs read **Réglages**, **Identité**, **Accès public**, **Thème**, **Licence**, and **Consommation**: use these labels with a French-speaking user. With several widgets, a selector in the context bar (`?widget=`) switches the follow-up screens; it's hidden with a single widget. The old `/widget` and `/identite` addresses redirect to these tabs.
 
 - Call `list_widgets` first. If it returns only the default widget, nothing changes: the tools above work as before.
-- With several widgets, ask the user which application the widget is for, then pass that widget's `widgetId` to `list_widget_keys`, `list_origins`, `get_widget_theme`, `get_widget_integration`, `integration_status`, and the write tools. If you omit `widgetId`, the tools use the default widget.
+- With several widgets, ask the user which application the widget is for, then pass that widget's `widgetId` to `list_widget_keys`, `list_origins`, `get_widget_theme`, `get_widget_integration`, `get_integration_status`, and the write tools. If you omit `widgetId`, the tools use the default widget.
 - All of a widget's origins must belong to **one registrable domain** (for example `app.example.com` and `www.example.com`), with at most 5 origins by default. `localhost` and IP addresses used for development don't count. Refusals read `widget.origins_domain_mismatch` and `widget.origins_too_many`. Only the Asndop team can grant an exception. A different domain usually means a different widget.
 - A widget without an active licence doesn't serve: conversations are refused with `subscription.expired`. A suspended widget answers `widget.suspended`. In Cloud, the user buys the new widget's licence in the console (the widget's **Licence** tab, or **Company > Plans**), or asks the Asndop team to activate it. On-premises, the signed licence sets how many widgets can serve (`license.widget_limit`).
 - Creating, duplicating, suspending, or reactivating a widget is a console action (**Widgets** menu). Don't do it on the user's behalf.
@@ -338,11 +338,11 @@ With `@ngx-translate` or Angular i18n, call `setLocale` when the language change
 1. Start the app on a declared origin and sign in.
 2. Open a page that carries the widget. The launcher appears; opening the panel opens a session.
 3. If the browser console shows an error, read its code: an origin refusal (`403`) means the exact origin isn't declared; `session.widget_key_invalid` means the key is wrong or revoked; `host.unreachable` or a `401` on `userinfo-path` belongs to `identity`; on-premises, `license.inactive` belongs to `on-premise`.
-4. Re-run `integration_status`. `WIDGET_SEEN` turns `DONE` once one session has opened from a declared origin.
+4. Re-run `get_integration_status` with the widget's `widgetId`. `WIDGET_SEEN` turns `DONE` once one session has opened from a declared origin.
 
 ## Done when
 
-`integration_status` shows `WIDGET_CONFIGURED` and `WIDGET_SEEN` as `DONE`. Then point to `identity` if `IDENTITY_PROVEN` is missing.
+`get_integration_status` for the widget's `widgetId` shows `WIDGET_CONFIGURED` and `WIDGET_SEEN` as `DONE`. Then point to `identity` if `IDENTITY_PROVEN` is missing.
 
 ## Guardrails
 

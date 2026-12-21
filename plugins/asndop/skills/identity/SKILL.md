@@ -19,9 +19,9 @@ Pair it with:
 ## Before you start
 
 - **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status` for the `offer`.
-- **Pick the widget.** Call `list_widgets`. With several widgets, ask which application the user means (one widget per application) and pass that widget's `widgetId` to `get_identity_proof`, `update_identity_proof`, and `integration_status`; without `widgetId`, the tools use the default widget. A widget for anonymous visitors of a public site uses the `ANONYMOUS` mode instead, with its own guardrails on its **Public access** tab (see `widget`): prove identity on the signed-in application's widget.
+- **Pick the widget.** Call `list_widgets`. With several widgets, ask which application the user means (one widget per application) and pass that widget's `widgetId` to `get_identity_proof`, `update_identity_proof`, and `get_integration_status` (for the widget's `IDENTITY_PROVEN`); without `widgetId`, the tools use the default widget. A widget for anonymous visitors of a public site uses the `ANONYMOUS` mode instead, with its own guardrails on its **Public access** tab (see `widget`): prove identity on the signed-in application's widget.
 - **Read the current mode** with `get_identity_proof`: `config.mode`, its parameters, `identityLevel`, and any `transition` (old mode still accepted until a date). Never change a mode that already works in production without saying what breaks during the switch.
-- **Check the offer before you say how to change the mode.** In Cloud (`offer` is `CLOUD` in `integration_status`), the widget's **Identity** tab is read-only for the company: never tell the user to change the mode there, nor that a role or the `identite` domain lets them. Point to the request to the Asndop team instead (see [Choose your method](#choose-your-method)).
+- **Check the offer before you say how to change the mode**, even for a read-only question: call `integration_status` and read `offer`. In Cloud (`CLOUD`), the widget's **Identity** tab only shows the mode to the company: say where to *read* it, never that the user can change it there, nor that a role or the `identite` domain lets them. To change it, point to the request to the Asndop team (**Requests**, **Demandes** in French, `/compagnie/demandes`, see [Choose your method](#choose-your-method)). On-premises (`ON_PREMISE`), an `ADMIN` changes it on that tab.
 - **Read the host's authentication before you recommend anything.** Find out, in the codebase or by asking:
   - how users sign in: session cookie (`HttpOnly` or not), OIDC/OAuth with a Bearer token in the browser (Keycloak JS, `oidc-client-ts`, MSAL, Auth0 SPA), or server-side sessions only;
   - whether an API gateway sits in front (Spring Cloud Gateway, Kong, NGINX, Traefik, Azure APIM) and whether it already relays JWTs;
@@ -213,11 +213,11 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 
 1. Start the app on a declared origin, sign in, and open the widget.
 2. A failure shows in the browser console or as `asndop:error`: `session.proof_mode_mismatch` means the page and Asndop disagree on the mode; `session.host_session_required` means no token was handed over; a `401` points to the issuer, JWKS, audience, or expiry. Compare the token's claims (decode it locally, never paste it into a chat or a website) with the configured parameters.
-3. Re-run `integration_status`. `IDENTITY_PROVEN` turns `DONE` when a verified mode is set (`IDENTITY_MODE_SET`: any mode but `DECLARED_BY_HOST_PAGE`) and one session's proof has succeeded (`IDENTITY_PROOF_SUCCEEDED`).
+3. Re-run `get_integration_status` with the widget's `widgetId`. `IDENTITY_PROVEN` turns `DONE` when a verified mode is set (`IDENTITY_MODE_SET`: any mode but `DECLARED_BY_HOST_PAGE`) and one session's proof has succeeded (`IDENTITY_PROOF_SUCCEEDED`).
 
 ## Done when
 
-`integration_status` shows `IDENTITY_PROVEN` as `DONE`. Then point to `tools`.
+`get_integration_status` for the widget's `widgetId` shows `IDENTITY_PROVEN` as `DONE`. Then point to `tools`.
 
 ## Guardrails
 
