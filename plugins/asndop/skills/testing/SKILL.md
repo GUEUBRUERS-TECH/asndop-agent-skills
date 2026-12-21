@@ -22,7 +22,7 @@ Asndop has no separate sandbox account. Testing happens in the customer console'
 ## Before you start
 
 - **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status`.
-- **Pick the assistant.** Call `list_assistants`. With several assistants, ask which one the user means (`list_widgets` shows the assistant each widget uses) and pass its `assistantId` to `get_assistant`, `list_assistant_versions`, and `list_tool_bindings`; without it, the tools use the default assistant.
+- **Pick the assistant.** Call `list_assistants`. With several assistants, ask which one the user means (`list_widgets` gives each widget's `assistantId`; absent means the default assistant) and pass its `assistantId` to `get_assistant`, `list_assistant_versions`, and `list_tool_bindings`; without it, the tools use the default assistant.
 - **Read what will be tested**: `get_assistant` (prompt, model, context variables, options), `list_assistant_versions` (draft vs published), `list_tool_bindings` (active tools, effect, mode `REGISTERED` or HTTP), and `get_identity_proof`.
 - **Check who can run it.** The panel is reserved to the roles that configure the assistant. If the user can't see the **Test the assistant** button in the header of the assistant's detail (**Assistants** menu), an `ADMIN` must run the tests.
 - **Check the AI key or credit.** `LLM_KEY` must be done, or the test fails like a real chat would.
