@@ -50,7 +50,7 @@ Set `api_base` to your installation's URL. Both servers are served by the instal
 | Skill | What it does |
 | --- | --- |
 | `/asndop:onboarding` | Audits the integration checklist: done, missing, or can't tell, with console links and the prompt for each step. Start here. |
-| `/asndop:widget` | Adds the `<asndop-chat>` widget to Vue, React, Angular, Nuxt, Next, or plain HTML, with `setLocale`, `setContext`, `asndop:session-required`, and `clearSession`. Checks the widget key and origins. |
+| `/asndop:widget` | Adds the `<asndop-chat>` widget to Vue, React, Angular, Nuxt, Next, or plain HTML, with `setLocale`, `setContext`, `asndop:session-required`, and `clearSession`. Checks the key and origins of each application's widget, and the public access of an anonymous widget. |
 | `/asndop:identity` | Chooses one of the five identity proof modes and writes the host code: `userinfo` route, token handed to the widget, or server-side session opening. |
 | `/asndop:tools` | Imports your OpenAPI contract, proposes the curation (effects, `x-gbot-display` labels, hidden parameters, filters), or registers host tools in the browser. |
 | `/asndop:context` | Declares context variables and wires `setContext` screen by screen. |

@@ -20,13 +20,14 @@ Pair it with:
 ## Before you start
 
 - **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status`.
+- **Pick the assistant.** Call `list_assistants`. With several assistants, ask which one serves the application (`list_widgets` gives each widget's `assistantId`; absent means the default assistant) and pass its `assistantId` to the assistant tools; without it, they use the default assistant. Variables belong to the assistant, so every widget that uses it gets them.
 - **Read what's declared.** `get_assistant` returns the assistant's configuration, including its context variables; `list_assistant_versions` shows the draft and published versions. Variables are versioned with the assistant, like the prompt.
 - **Read what the page already sends.** Search the host code for `setContext(` and the `context` attribute on `<asndop-chat>`. As long as no variable is declared, the assistant receives the free-form context as is. **As soon as the first variable is declared, only declared variables get through**, so declare everything the page already relies on, using aliases for existing keys.
 
 ## Choose your method
 
 1. **Asndop MCP server + edit the code** — read the variables through the MCP server, propose the declarations, then wire the pages. **Always prefer this.**
-2. **Console + edit the code** — without a connected server, the user declares variables in the **Assistant** screen, "Context variables" section.
+2. **Console + edit the code** — without a connected server, the user declares variables on the assistant's **Context variables** tab, in the console's **Assistants** menu (`/assistants/{assistantId}/variables`).
 
 Declaring variables and bindings is a write in the `contexte` domain, and they go live only when the assistant version is published (`assistant` domain). Propose each change, wait for a yes, and call a tool only if `whoami.writeDomains` grants it. Otherwise give the console steps.
 
@@ -110,9 +111,9 @@ Angular: call `setContext` on `NavigationEnd`, reading the identifier from `Acti
 
 ## Step 4: Declare, test, publish
 
-1. With the user's yes, declare the variables and bindings (screen **Assistant**, or the `contexte` write tool).
+1. With the user's yes, declare the variables and bindings (the assistant's **Context variables** tab, or the `contexte` write tool).
 2. Test them with `testing`: "Test the assistant" sends simulated variables with each message, and its **Details** pane shows the context passed and the parameters filled in.
-3. With the user's yes, publish the assistant version.
+3. With the user's yes, publish the assistant version (**Publish**, in the header of the assistant's detail).
 4. In the app, open a screen, ask "where does this record stand?", and check that the assistant uses the right target without asking.
 
 ## Guardrails

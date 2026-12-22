@@ -27,18 +27,39 @@ It covers the widget itself. Pair it with:
 ## Choose your method
 
 1. **Asndop MCP server + edit the code** — read the widget configuration through the MCP server, then edit the host application. **Always prefer this.**
-2. **Console + edit the code** — without a connected server, ask the user to read the public key and the origins in the console's **Widget** screen (`/widget`) and tell you.
+2. **Console + edit the code** — without a connected server, ask the user to read the public key and the origins in the console's **Widgets** menu (`/widgets`), on the widget's **Settings** tab (`/widgets/{widgetId}/reglages`), and tell you. A company with a single widget lands straight on its detail.
 
-Asndop settings — a widget key, an origin, the appearance — are writes in the `widget` domain. Propose them, wait for a yes, and call the tool only if `whoami.writeDomains` contains `widget`. Otherwise give the console steps: **Widget** screen, allowed origins.
+Asndop settings — a widget key, an origin, the appearance — are writes in the `widget` domain. Propose them, wait for a yes, and call the tool only if `whoami.writeDomains` contains `widget`. Otherwise give the console steps: **Widgets** menu, the widget's **Settings** tab, allowed origins.
 
 ## Step 1: Check the widget configuration in Asndop
 
-1. `list_widget_keys` — at least one **active** key. If none, the user creates one in **Widget**, or you propose the write.
+1. `list_widget_keys` — at least one **active** key. If none, the user creates one on the widget's **Settings** tab, or you propose the write.
 2. `list_origins` — every origin the app runs on must be declared, exactly: scheme, host, and port, without a path or trailing slash. For example `http://localhost:5173` for Vite dev, `http://localhost:3000` for Next or Nuxt dev, `http://localhost:4200` for Angular, plus each staging and production origin. Find them in the repo: dev server config, `.env*` files, deployment manifests, CORS settings. Declare only the origins the user confirms.
 3. On-premises, every origin's domain must be covered by the licence's domains (see `on-premise`). The installation also reads `ASNDOP_WIDGET_ALLOWED_ORIGINS` at start-up.
-4. Optional: `get_widget_theme` shows the name, colours, and welcome messages. Only change them if the user asks.
+4. Optional: `get_widget_theme` shows the name, colours, and welcome messages (the widget's **Theme** tab). Only change them if the user asks.
 
 `WIDGET_CONFIGURED` turns `DONE` once a key is active and one origin is declared.
+
+### Several widgets in one company
+
+A company can run several widgets, for example one in its signed-in application and one, anonymous, on its public site. **Use one widget per application.** Each widget has its own key, origins, proof mode, public access, appearance, assistant, and licence. Assistants are shared: several widgets can use the same assistant (prompt, versions, enabled tools, context variables, model). Members, HTTP and host tools, OpenAPI sources, MCP servers, connectors, models, and data stay shared by the company.
+
+In the console, the **Widgets** menu (`/widgets`) lists the widgets. Each widget's detail, `/widgets/{widgetId}/{tab}`, has the tabs **Settings** (`reglages`: key, origins, snippet, language), **Identity** (`identite`: proof mode, company keys for `HOST_BACKEND`, allowed paths), **Public access** (`acces-public`), **Theme** (`theme`: theme and logo), **Licence** (`licence`), and **Usage** (`consommation`). English pages carry the `/en/` prefix with the same segments. In French, the tabs read **Réglages**, **Identité**, **Accès public**, **Thème**, **Licence**, and **Consommation**: use these labels with a French-speaking user. With several widgets, a selector in the context bar (`?widget=`) switches the follow-up screens; it's hidden with a single widget. The old `/widget` and `/identite` addresses redirect to these tabs.
+
+- Call `list_widgets` first. If it returns only the default widget, nothing changes: the tools above work as before.
+- With several widgets, ask the user which application the widget is for, then pass that widget's `widgetId` to `list_widget_keys`, `list_origins`, `get_widget_theme`, `get_widget_integration`, `get_integration_status`, and the write tools. If you omit `widgetId`, the tools use the default widget.
+- All of a widget's origins must belong to **one registrable domain** (for example `app.example.com` and `www.example.com`), with at most 5 origins by default. `localhost` and IP addresses used for development don't count. Refusals read `widget.origins_domain_mismatch` and `widget.origins_too_many`. Only the Asndop team can grant an exception. A different domain usually means a different widget.
+- A widget without an active licence doesn't serve: conversations are refused with `subscription.expired`. A suspended widget answers `widget.suspended`. In Cloud, the user buys the new widget's licence in the console (the widget's **Licence** tab, or **Company > Plans**), or asks the Asndop team to activate it. On-premises, the signed licence sets how many widgets can serve (`license.widget_limit`).
+- Creating, duplicating, suspending, or reactivating a widget is a console action (**Widgets** menu). Don't do it on the user's behalf.
+
+### Public access of an anonymous widget
+
+A widget for visitors without an account (proof mode `ANONYMOUS`, on its **Identity** tab) has its own guardrails on its **Public access** tab: ALTCHA when a session opens, message limits per IP per hour, per visitor per hour, per visitor per day, and per conversation, tool calls per turn, output-token cap, offered languages, contact link, and the widget's conversation retention (empty means the company's).
+
+- They're saved at once and apply **without republishing the assistant**. The 24-hour counters and refusals shown on the tab are the widget's own.
+- Read them with `get_widget_public_access`. Change them with `update_widget_public_access`, one setting at a time, after the user's yes. Both take an optional `widgetId` (the default widget otherwise). Retention is a privacy setting: the user sets it in the console.
+- The `publicAccess` field of an assistant draft is no longer applied: never change public access through the assistant.
+- Documentation search (`documentation_search`) is an enabled tool of the assistant (its **Enabled tools** tab), not a widget setting.
 
 ## Step 2: Add the widget to the host application
 
@@ -317,11 +338,11 @@ With `@ngx-translate` or Angular i18n, call `setLocale` when the language change
 1. Start the app on a declared origin and sign in.
 2. Open a page that carries the widget. The launcher appears; opening the panel opens a session.
 3. If the browser console shows an error, read its code: an origin refusal (`403`) means the exact origin isn't declared; `session.widget_key_invalid` means the key is wrong or revoked; `host.unreachable` or a `401` on `userinfo-path` belongs to `identity`; on-premises, `license.inactive` belongs to `on-premise`.
-4. Re-run `integration_status`. `WIDGET_SEEN` turns `DONE` once one session has opened from a declared origin.
+4. Re-run `get_integration_status` with the widget's `widgetId`. `WIDGET_SEEN` turns `DONE` once one session has opened from a declared origin.
 
 ## Done when
 
-`integration_status` shows `WIDGET_CONFIGURED` and `WIDGET_SEEN` as `DONE`. Then point to `identity` if `IDENTITY_PROVEN` is missing.
+`get_integration_status` for the widget's `widgetId` shows `WIDGET_CONFIGURED` and `WIDGET_SEEN` as `DONE`. Then point to `identity` if `IDENTITY_PROVEN` is missing.
 
 ## Guardrails
 
@@ -329,6 +350,7 @@ With `@ngx-translate` or Angular i18n, call `setLocale` when the language change
 - **Declare only origins the user confirms**, never a wildcard, never someone else's domain.
 - **Never put a secret in front-end code or a versioned file.** Only the public widget key (`gbw_pub_…`) belongs in the browser.
 - **One widget per page.** Mount `<asndop-chat>` once in the signed-in layout, not in each page.
+- **One widget per application, and the right widget's key.** With several widgets, each application gets the key of its own widget, never another widget's key.
 - **Don't recopy the documentation.** Use `docs_search` for attributes, methods, and events; link the quickstart.
 
 ## Common pitfalls

@@ -17,7 +17,7 @@ Pair it with `onboarding` for the full checklist, then `widget`, `identity`, `to
 
 ## Before you start
 
-- **Two places, two views.** The **installation** (its own console and MCP server, at `ASNDOP_PUBLIC_URL`) sees the licence activation, the version, and everything about the widget and the assistant. The **company account in the Cloud** (`https://console.asndop.com`) holds licences, domains, quotes, and the activation of offline requests. A signal one side can't see reads `UNKNOWN`: check it on the other side.
+- **Two places, two views.** The **installation** (its own console and MCP server, at `ASNDOP_PUBLIC_URL`) sees the licence activation, the version, and everything about the widgets and the assistants. The **company account in the Cloud** (`https://console.asndop.com`) holds licences, domains, quotes, and the activation of offline requests. A signal one side can't see reads `UNKNOWN`: check it on the other side.
 - **Connect to the right MCP server.** Set the plugin's `api_base` to the installation's public URL (`ASNDOP_PUBLIC_URL`), then configure the plugin with an integration key created in the installation's **Connectors** screen (Claude Code asks for it; never paste it into the chat). For licence and domain questions held in the Cloud, a second Claude Code session with `api_base` = `https://api.asndop.com` reads the Cloud company: `list_company_licenses`, `list_company_domains`.
 - **No Internet on the server?** Claude Code can't reach the marketplace or `asndop.com` from there. Install the plugin from a local folder with `claude --plugin-dir <folder>`, and use the documentation embedded in the installation (`docs_search` falls back to it, or says it can't reach the index).
 - **You don't run commands on the user's servers without their yes.** Prepare the commands, show them, and let the user run them or approve each one.
@@ -58,6 +58,8 @@ The licence key is a secret. Never ask for it in the chat. The user pastes it in
 - **Offline**: download the request file from **License**, upload it from another computer to the **Licences** tab of the Cloud company account, then paste the certificate back into the installation.
 
 A licence works on one installation. It must be activated before its activation deadline (30 days after issue by default). Moving it uses the transfer in the Cloud company account. A 14-day self-service trial exists; see `docs_search("licence trial")`. `integration_status` on the installation turns `INSTALLATION_ACTIVATED` to `DONE`; without activation, the widget refuses sessions with `license.inactive`.
+
+The licence also sets how many widgets the installation can run. A licence issued before multi-widget support covers 1 widget. Creating a widget beyond the limit fails with `license.widget_limit`. If the licence is reduced, the oldest active widgets keep serving and the others refuse sessions with the same code. More widgets need a new licence from the Cloud company account; each widget is priced as one licence.
 
 ## Step 3: Prove the licence's domains (`DOMAINS_PROVEN`)
 

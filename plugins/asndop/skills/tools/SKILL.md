@@ -29,7 +29,9 @@ Pair it with:
 ## Choose your method
 
 1. **Asndop MCP server + console** — read the catalogue and the bindings through the MCP server, prepare the curation in the conversation, then import and publish in the console's **OpenAPI import** screen (`/import-openapi`), or through the `outils` write tools if the domain is granted. **Always prefer this.**
-2. **Console only** — without a connected server, walk the user through **OpenAPI import** and **Assistant**.
+2. **Console only** — without a connected server, walk the user through **OpenAPI import** and the assistant's **Enabled tools** tab (**Assistants** menu, `/assistants/{assistantId}/outils`).
+
+HTTP tools, host tools, OpenAPI sources, and MCP servers belong to the company. Each assistant then enables its own tools from that catalogue, `documentation_search` included. With several assistants, call `list_assistants` and pass the `assistantId` of the assistant that serves the application (`list_widgets` shows the assistant each widget uses); without it, the tools use the default assistant.
 
 Importing, curating, and publishing are writes in the `outils` domain (publishing the assistant version is in `assistant`). Propose each one, wait for a yes, and call a tool only if `whoami.writeDomains` grants it. Otherwise give the console steps.
 
@@ -111,7 +113,7 @@ widget.registerTool(
 
 1. With the user's yes, import the contract (screen **OpenAPI import** or the `outils` write tool) and apply the approved curation.
 2. Test before publishing: hand off to `testing`. Writes are never executed in tests.
-3. With the user's yes, activate the bindings and publish the assistant version (screen **Assistant**, or the `assistant` write tool). Tools count only once they're in the **published** version.
+3. With the user's yes, activate the bindings and publish the assistant version (the assistant's **Enabled tools** tab, then **Publish** in its header, or the `assistant` write tool). Tools count only once they're in the **published** version.
 4. Re-run `integration_status`. `TOOLS_PUBLISHED` turns `DONE` with at least one active tool in the published version.
 
 When the API changes, re-import: the diff shows added, changed, and removed operations. A removed operation is marked `missing` and disabled, never erased without a decision.
