@@ -21,7 +21,6 @@ Pair it with:
 - **Connect to the Asndop MCP server** (`asndop`, configured with the integration key, see `onboarding`). Call `whoami` and `integration_status` for the `offer`.
 - **Pick the widget.** Call `list_widgets`. With several widgets, ask which application the user means (one widget per application) and pass that widget's `widgetId` to `get_identity_proof`, `update_identity_proof`, and `get_integration_status` (for the widget's `IDENTITY_PROVEN`); without `widgetId`, the tools use the default widget. A widget for anonymous visitors of a public site uses the `ANONYMOUS` mode instead, with its own guardrails on its **Public access** tab (see `widget`): prove identity on the signed-in application's widget.
 - **Read the current mode** with `get_identity_proof`: `config.mode`, its parameters, `identityLevel`, and any `transition` (old mode still accepted until a date). Never change a mode that already works in production without saying what breaks during the switch.
-- **Check the offer before you say how to change the mode**, even for a read-only question: call `integration_status` and read `offer`. In Cloud (`CLOUD`), the widget's **Identity** tab only shows the mode to the company: say where to *read* it, never that the user can change it there, nor that a role or the `identite` domain lets them. To change it, point to the request to the Asndop team (**Requests**, **Demandes** in French, `/compagnie/demandes`, see [Choose your method](#choose-your-method)). On-premises (`ON_PREMISE`), an `ADMIN` changes it on that tab.
 - **Read the host's authentication before you recommend anything.** Find out, in the codebase or by asking:
   - how users sign in: session cookie (`HttpOnly` or not), OIDC/OAuth with a Bearer token in the browser (Keycloak JS, `oidc-client-ts`, MSAL, Auth0 SPA), or server-side sessions only;
   - whether an API gateway sits in front (Spring Cloud Gateway, Kong, NGINX, Traefik, Azure APIM) and whether it already relays JWTs;
@@ -36,7 +35,7 @@ Pair it with:
 
 Setting the mode is a write in the `identite` domain. Propose it, wait for a yes, and call the tool only if `whoami.writeDomains` contains `identite`. Otherwise give the console steps.
 
-**In Cloud, the Asndop team sets the proof mode.** Neither the company's `ADMIN` nor the MCP server can change it: the widget's **Identity** tab is read-only for the company (`403`), and `update_identity_proof` is listed on-premises only. In Cloud, write the host code, then draft the request for the Asndop team — widget name, mode, and every parameter, as in Step 3 — for the user to file in the company space (**Requests**, `/compagnie/demandes`). Never file it yourself. The team needs a temporary support access to the company's security settings, which an `ADMIN` grants.
+**A company `ADMIN` sets the proof mode themselves, in the Cloud exactly as on-premises (D103).** `update_identity_proof` is listed whenever the connection's `whoami.writeDomains` grants `identite`, in both offers; otherwise give the steps of the widget's **Identity** tab. For a weak mode (`ANONYMOUS`, `DECLARED_BY_HOST_PAGE`), the console shows its strength next to its name and asks for an explicit confirmation before saving — mention this to the user rather than being surprised by it.
 
 ## Step 1: Choose the mode
 
@@ -206,7 +205,7 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 ## Step 3: Set the mode in Asndop
 
 1. Show the user the full proposed configuration: mode, parameters, and, if a mode is already active, a `transitionHours` window during which the old mode is still accepted, so live users aren't cut off.
-2. Wait for a clear yes. On-premises, if `identite` is granted, call the write tool; otherwise give the steps of the widget's **Identity** tab (`consoleUrl` + `/widgets/{widgetId}/identite`). In Cloud, draft the request for the Asndop team instead (see [Choose your method](#choose-your-method)).
+2. Wait for a clear yes. If `identite` is granted, call the write tool, in the Cloud as on-premises; otherwise give the steps of the widget's **Identity** tab (`consoleUrl` + `/widgets/{widgetId}/identite`). For a weak mode, the user still confirms its strength explicitly in the console before it's saved.
 3. Re-read with `get_identity_proof`.
 
 ## Step 4: Prove it with a real session
@@ -231,7 +230,7 @@ When the session opens, the widget passes the agreed credentials (a Bearer token
 ## Common pitfalls
 
 - **Expecting `DECLARED_BY_HOST_PAGE` to complete the checklist.** The widget works, but `IDENTITY_PROVEN` stays missing: switch to a verified mode.
-- **Telling a Cloud company to change the mode in the console.** Its widgets' **Identity** tab is read-only: draft the request for the Asndop team.
+- **Forgetting the weak-mode confirmation.** Saving `ANONYMOUS` or `DECLARED_BY_HOST_PAGE` needs an explicit confirmation of the mode's strength in the console, in addition to your own guardrail check; the save button stays disabled until the user ticks it.
 - **An unstable `sub`.** Emails and usernames change; Asndop would see a new user and lose the history.
 - **`iss` mismatch.** `https://idp.example.com/realms/app` and `https://idp.example.com/realms/app/` are different issuers. Copy `issuer` from the discovery document.
 - **A JWKS on a private network with Cloud.** The Asndop Cloud can't reach it. Use a public JWKS, or `HOST_BACKEND`.
