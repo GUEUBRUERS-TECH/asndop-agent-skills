@@ -1,9 +1,9 @@
 ---
 name: tools
-description: Give the Asndop assistant actions in the host application — find the host's OpenAPI contract, choose server-called HTTP tools or browser host tools (REGISTERED, registerTool), propose the curation (read / write / destructive effect, x-gbot-display labels, confirmation labels, hidden parameters, response filters), then import and publish with the user's approval. Finishes when "Tools published" reads DONE.
+description: Give the Asndop assistant actions in the host application, in the Cloud and on-premises alike — find the host's OpenAPI contract, choose server-called HTTP tools or browser host tools (DECLARATIVE, replayed by the widget, or REGISTERED, registerTool), propose the curation (read / write / destructive effect, x-gbot-display labels, confirmation labels, hidden parameters, response filters), then import and publish with the user's approval. Finishes when "Tools published" reads DONE.
 ---
 
-Description (fr) : donner des actions à l'assistant Asndop dans l'application hôte — trouver le contrat OpenAPI de l'hôte, choisir entre outils HTTP appelés par le serveur et outils hôte exécutés dans le navigateur (REGISTERED, registerTool), proposer la curation (effet lecture / écriture / destructif, libellés x-gbot-display, libellés de confirmation, paramètres masqués, filtres de réponse), puis importer et publier avec l'accord de l'utilisateur. Terminé quand l'étape « Outils publiés » est à Fait.
+Description (fr) : donner des actions à l'assistant Asndop dans l'application hôte, en Cloud comme sur site — trouver le contrat OpenAPI de l'hôte, choisir entre outils HTTP appelés par le serveur et outils hôte exécutés dans le navigateur (DECLARATIVE, rejoué par le widget, ou REGISTERED, registerTool), proposer la curation (effet lecture / écriture / destructif, libellés x-gbot-display, libellés de confirmation, paramètres masqués, filtres de réponse), puis importer et publier avec l'accord de l'utilisateur. Terminé quand l'étape « Outils publiés » est à Fait.
 
 # Publish the assistant's tools
 
@@ -42,12 +42,14 @@ Listed by the server only when the domain is granted to the connection (`whoami.
 | Domain | Tools |
 |---|---|
 | `widget` | `create_widget_key`, `replace_origins` (full list), `update_widget_theme` |
-| `identite` | `update_identity_proof` (on-premises only; in Cloud the Asndop team sets the proof mode) |
-| `outils` (on-premises only: in Cloud, the Asndop team imports and publishes tools, D16 — draft the request for the company space instead) | `create_openapi_source` (`name`, `pathPrefix`, `publishAs` `HTTP` or `HOST`, `documentUrl`), `run_openapi_import`, `list_openapi_candidates` / `get_openapi_candidate` (read), `replace_openapi_curation`, `update_openapi_selection` (`select`, `deselect`), `publish_openapi_selection` (`candidateIds`, `enableNew`, `dryRun` first) |
+| `identite` | `update_identity_proof` (Cloud and on-premises alike, by a company `ADMIN`) |
+| `outils` | `create_openapi_source` (`name`, `pathPrefix`, `publishAs` `HTTP` or `HOST`, `documentUrl`), `run_openapi_import`, `list_openapi_candidates` / `get_openapi_candidate` (read), `replace_openapi_curation` (including `hostMode`), `update_openapi_selection` (`select`, `deselect`), `publish_openapi_selection` (`candidateIds`, `enableNew`, `dryRun` first) |
 | `contexte` | `set_context_variables` (replaces the draft's context variables only) |
 | `assistant` | `update_assistant_draft` (full replacement: send back every field read by `get_assistant`), `publish_assistant_version`, `activate_assistant_version` |
 
 A write called without its domain answers `integration.write_not_granted` with `connectorsUrl`: then give the console steps instead.
+
+Since D103, a company `ADMIN` imports, curates, and publishes tools themselves in the Cloud, exactly as on-premises — no request to the Asndop team is needed for this. The platform still keeps a few things reserved in both offers, even with `outils` granted: the path allowlist (set in the console, not through the MCP server — see "Common pitfalls"), the host base URL, testing a tool with a real session, and secrets.
 
 ## Step 1: Select the operations
 
@@ -79,7 +81,10 @@ Use `docs_search("tools and actions curation")` from `asndop-docs` for the curre
 
 ## Step 3: Host tools, if the API is only reachable from the browser
 
-Host tools run in the page, with the user's session and the browser's CSRF token. Asndop keeps the catalogue and the curation; the page registers one function per active tool:
+Host tools run in the page, with the user's session and the browser's CSRF token. For each host-tool candidate, curation sets a `hostMode`, kept across re-imports and republications (D103):
+
+- **`DECLARATIVE`** (the default) — the request is fully described by the curation (method, path, parameter mapping, fixed query/headers/body); the widget itself replays it with the browser's session, no page code needed. Pick this whenever the call is a plain HTTP request the browser can make directly.
+- **`REGISTERED`** — the page registers a JavaScript handler under the tool's name; use it when the call needs logic the curation can't describe (a non-HTTP call, several requests combined, a reused API client). Asndop keeps the catalogue and the curation; the page registers one function per active `REGISTERED` tool:
 
 ```ts
 const widget = document.querySelector('asndop-chat')
@@ -102,7 +107,7 @@ widget.registerTool(
 )
 ```
 
-- Register the tool under the exact name of the active binding. Bindings use the `REGISTERED` mode: the widget only offers the model the tools that are both active in Asndop and registered by the page (100 at most).
+- Register the tool under the exact name of the active binding. For a `REGISTERED` binding, the widget only offers the model the tools that are both active in Asndop and registered by the page (100 at most). A `DECLARATIVE` binding needs no `registerTool` call at all.
 - The handler returns the result (plain value, or `{ ok: true, result }`) or a failure `{ ok: false, error: { code, message } }`, where `code` is dotted lowercase like `order.not_found`. A thrown error becomes `host_tool.handler_failed`; a handler that runs past the abort `signal` becomes `host_tool.timeout`.
 - The handler receives `(args, { requestId, actionId, locale, signal })`. For writes, the widget calls it only after the user confirms the card; pass `actionId` to your API as an idempotency key.
 - Reuse the app's own API client, so the call carries the user's session, headers, and CSRF token. Never add a credential the page doesn't already have.
@@ -139,7 +144,7 @@ When the API changes, re-import: the diff shows added, changed, and removed oper
 - **A spec whose paths already carry the prefix.** The full path is `pathPrefix` + the operation's path, and `pathPrefix` can't be empty or `/`. With paths like `/api/orders`, either make them relative (`/orders`, prefix `/api`) or use a prefix that the spec's paths don't repeat.
 - **A `documentUrl` the server may not fetch.** It must pass the outbound URL policy (`import.url_not_allowed`, for example a private address). Then create the source without `documentUrl` and have the user upload the file in the console's **OpenAPI import** screen: uploading isn't available through the MCP server.
 - **A server-called tool on an intranet API.** The Asndop Cloud can't reach it. Use host tools, or run on-premises.
-- **A host tool name that doesn't match the binding.** The widget answers `host_tool.not_registered`.
+- **A `REGISTERED` host tool name that doesn't match the binding.** The widget answers `host_tool.not_registered`.
 - **Forgetting to publish.** Draft changes aren't live; `TOOLS_PUBLISHED` reads the published version.
 
 ## Related docs
