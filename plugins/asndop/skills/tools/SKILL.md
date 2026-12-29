@@ -15,6 +15,7 @@ Pair it with:
 
 - `identity`: server-called tools need a verified identity; browser tools use the user's own session.
 - `context`: bind tool parameters to context variables so the page fills the target (record, contract) in.
+- `knowledge`: a question about a policy or a procedure usually belongs in the knowledge base, not a tool — use tools for live, per-user data.
 - `testing`: always test a new or changed tool in "Test the assistant" before publishing it.
 
 ## Before you start
