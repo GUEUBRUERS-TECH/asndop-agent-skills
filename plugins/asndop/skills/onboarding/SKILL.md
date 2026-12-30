@@ -17,6 +17,7 @@ It checks the company's Asndop state, not the host application's code. Pair it w
 - `identity` for the identity proof mode and the host-side code it needs.
 - `tools` for the OpenAPI import, curation, and publication of tools.
 - `context` for context variables and `setContext`.
+- `knowledge` for the Markdown knowledge base and `search_knowledge`.
 - `testing` for "Test the assistant" (no real writes, no counted chat).
 - `on-premise` for the installation, licence activation, domains, and version.
 - `go-live` for the first real chat, the plan or paid licence, quotas, and retention.
@@ -33,7 +34,7 @@ Code-side items — the script and tag in the host app, the `userinfo` route, th
 - **Know the offer.** `integration_status` returns `offer`: `CLOUD` or `ON_PREMISE`. On-premises, the MCP server is served by the installation itself, so `api_base` must be the installation's public URL, not `https://api.asndop.com`.
 - **Know the console menus.** A company can have several widgets (one per application) and several shared assistants. The **Widgets** menu (`/widgets`) lists the widgets; a widget's detail, `/widgets/{widgetId}/{tab}`, has the tabs `reglages` (key, origins, snippet, language), `identite` (proof mode, company keys, allowed paths), `acces-public` (public access and the widget's retention), `theme`, `licence`, and `consommation`. The **Assistants** menu (`/assistants`) leads to `/assistants/{assistantId}/{tab}`: `prompt` (model, prompt, confirmation delay), `versions`, `outils` (enabled tools, including `documentation_search`), `variables` (context variables), and `widgets` (widgets that use it); **Publish**, **Test the assistant**, and rename sit in its header. A company with a single widget or assistant lands straight on its detail. English pages carry the `/en/` prefix with the same segments. Name tabs and buttons as the console shows them in the user's language — in French, the widget tabs read **Réglages**, **Identité**, **Accès public**, **Thème**, **Licence**, **Consommation**, the assistant tabs **Prompt**, **Versions**, **Outils activés**, **Variables de contexte**, **Widgets qui l'utilisent**, and the header button **Tester l'assistant**. HTTP tools, host tools, OpenAPI import, MCP, and connectors stay at company level. The old `/widget`, `/identite`, and `/assistant` addresses only redirect: never link to them.
 - **Read before you write.** Run the whole audit with reads only, report, then propose fixes one at a time. Never change anything during the audit.
-- **Expect read-only access.** Every connection starts read-only. An `ADMIN` grants writes per domain — `widget`, `identite`, `outils`, `contexte`, `assistant` — in the **Connectors** screen, and can revoke them at any time. Members, AI model keys, billing, licences, and privacy settings are never writable through the MCP server.
+- **Expect read-only access.** Every connection starts read-only. An `ADMIN` grants writes per domain — `widget`, `identite`, `outils`, `contexte`, `assistant`, `connaissances` — in the **Connectors** screen, and can revoke them at any time. Members, AI model keys, billing, licences, and privacy settings are never writable through the MCP server.
 
 ## Choose your method
 
@@ -72,7 +73,7 @@ The checklist depends on the offer:
 | `VERSION_CURRENT`        | On-premises     | The installation's version isn't withdrawn (`VERSION_NOT_WITHDRAWN`)                                    | `on-premise` |
 | `PRODUCTION`             | Both            | A paid plan is active in Cloud (`PAID_PLAN_ACTIVE`) or a paid licence on-premises (`PAID_LICENSE_ACTIVE`) | `go-live`    |
 
-Context variables have no checklist step of their own. If the assistant has tools that take an identifier the page already knows, suggest `context` after `tools`.
+Context variables and the knowledge base have no checklist step of their own. If the assistant has tools that take an identifier the page already knows, suggest `context` after `tools`; if the user wants the assistant to answer from their own documents, suggest `knowledge`.
 
 ### Reading the results
 
